@@ -1,111 +1,101 @@
 
 `timescale 1 ns / 1 ps
 
-	module PmodAD1_v1_0 #
-	(
-		// Users to add parameters here
-        // 2x89KSPS with these parameters
-        parameter INCLUDE_DEBUG_INTERFACE = 0,
-        parameter AD1_CLOCKS_PER_BIT = 20,//1 bit per 200ns
-        parameter AD1_CLOCKS_BEFORE_DATA = 60,//600ns
-        parameter AD1_CLOCKS_AFTER_DATA = 500,//5us
-        parameter AD1_CLOCKS_BETWEEN_TRANSACTIONS = 400,//4us
-		// User parameters ends
-		// Do not modify the parameters beyond this line
+module PmodAD1_v1_0 #
+(
+    parameter INCLUDE_DEBUG_INTERFACE = 0,
+    parameter AD1_CLOCKS_PER_BIT = 20,
+    parameter AD1_CLOCKS_BEFORE_DATA = 60,
+    parameter AD1_CLOCKS_AFTER_DATA = 500,
+    parameter AD1_CLOCKS_BETWEEN_TRANSACTIONS = 400,
+    parameter integer C_S00_AXI_DATA_WIDTH = 32,
+    parameter integer C_S00_AXI_ADDR_WIDTH = 4,
+    parameter C_M_AXI_START_DATA_VALUE = 32'hAA000000,
+    parameter C_M_AXI_TARGET_SLAVE_BASE_ADDR = 32'h40000000,
+    parameter integer C_M_AXI_ADDR_WIDTH = 32,
+    parameter integer C_M_AXI_DATA_WIDTH = 32,
+    parameter integer C_M_AXI_TRANSACTIONS_NUM = 4,
+    parameter DATA_WIDTH = 32,
+    parameter ADDR_WIDTH = 32,
+    parameter BUFFER_SIZE = 1024 // Buffer size in samples
+)
+(
+    // User-defined PMOD interface ports
+    input Pmod_out_pin10_i,
+    output Pmod_out_pin10_o,
+    output Pmod_out_pin10_t,
+    input Pmod_out_pin1_i,
+    output Pmod_out_pin1_o,
+    output Pmod_out_pin1_t,
+    input Pmod_out_pin2_i,
+    output Pmod_out_pin2_o,
+    output Pmod_out_pin2_t,
+    input Pmod_out_pin3_i,
+    output Pmod_out_pin3_o,
+    output Pmod_out_pin3_t,
+    input Pmod_out_pin4_i,
+    output Pmod_out_pin4_o,
+    output Pmod_out_pin4_t,
+    input Pmod_out_pin7_i,
+    output Pmod_out_pin7_o,
+    output Pmod_out_pin7_t,
+    input Pmod_out_pin8_i,
+    output Pmod_out_pin8_o,
+    output Pmod_out_pin8_t,
+    input Pmod_out_pin9_i,
+    output Pmod_out_pin9_o,
+    output Pmod_out_pin9_t,
+    output wire [1:0] led,
+    
+    // AXI Slave Bus Interface
+    input wire s00_axi_aclk,
+    input wire s00_axi_aresetn,
+    input wire [C_S00_AXI_ADDR_WIDTH-1 : 0] s00_axi_awaddr,
+    input wire [2 : 0] s00_axi_awprot,
+    input wire s00_axi_awvalid,
+    output wire s00_axi_awready,
+    input wire [C_S00_AXI_DATA_WIDTH-1 : 0] s00_axi_wdata,
+    input wire [(C_S00_AXI_DATA_WIDTH/8)-1 : 0] s00_axi_wstrb,
+    input wire s00_axi_wvalid,
+    output wire s00_axi_wready,
+    output wire [1 : 0] s00_axi_bresp,
+    output wire s00_axi_bvalid,
+    input wire s00_axi_bready,
+    input wire [C_S00_AXI_ADDR_WIDTH-1 : 0] s00_axi_araddr,
+    input wire [2 : 0] s00_axi_arprot,
+    input wire s00_axi_arvalid,
+    output wire s00_axi_arready,
+    output wire [C_S00_AXI_DATA_WIDTH-1 : 0] s00_axi_rdata,
+    output wire [1 : 0] s00_axi_rresp,
+    output wire s00_axi_rvalid,
+    input wire s00_axi_rready,
 
-
-		// Parameters of Axi Slave Bus Interface S00_AXI
-		parameter integer C_S00_AXI_DATA_WIDTH	= 32,
-		parameter integer C_S00_AXI_ADDR_WIDTH	= 4,
-		
-		// Parameters of Axi Master Bus Interface M_AXI
-		parameter  C_M_AXI_START_DATA_VALUE	= 32'hAA000000,
-		parameter  C_M_AXI_TARGET_SLAVE_BASE_ADDR	= 32'h40000000,
-		parameter integer C_M_AXI_ADDR_WIDTH	= 32,
-		parameter integer C_M_AXI_DATA_WIDTH	= 32,
-		parameter integer C_M_AXI_TRANSACTIONS_NUM	= 4
-	)
-	(
-		// Users to add ports here
-      input Pmod_out_pin10_i,
-      output Pmod_out_pin10_o,
-      output Pmod_out_pin10_t,
-      input Pmod_out_pin1_i,
-      output Pmod_out_pin1_o,
-      output Pmod_out_pin1_t,
-      input Pmod_out_pin2_i,
-      output Pmod_out_pin2_o,
-      output Pmod_out_pin2_t,
-      input Pmod_out_pin3_i,
-      output Pmod_out_pin3_o,
-      output Pmod_out_pin3_t,
-      input Pmod_out_pin4_i,
-      output Pmod_out_pin4_o,
-      output Pmod_out_pin4_t,
-      input Pmod_out_pin7_i,
-      output Pmod_out_pin7_o,
-      output Pmod_out_pin7_t,
-      input Pmod_out_pin8_i,
-      output Pmod_out_pin8_o,
-      output Pmod_out_pin8_t,
-      input Pmod_out_pin9_i,
-      output Pmod_out_pin9_o,
-      output Pmod_out_pin9_t,
-      output wire [1:0] led,
-		// User ports ends
-		// Do not modify the ports beyond this line
-
-
-		// Ports of Axi Slave Bus Interface S00_AXI
-		input wire  s00_axi_aclk,
-		input wire  s00_axi_aresetn,
-		input wire [C_S00_AXI_ADDR_WIDTH-1 : 0] s00_axi_awaddr,
-		input wire [2 : 0] s00_axi_awprot,
-		input wire  s00_axi_awvalid,
-		output wire  s00_axi_awready,
-		input wire [C_S00_AXI_DATA_WIDTH-1 : 0] s00_axi_wdata,
-		input wire [(C_S00_AXI_DATA_WIDTH/8)-1 : 0] s00_axi_wstrb,
-		input wire  s00_axi_wvalid,
-		output wire  s00_axi_wready,
-		output wire [1 : 0] s00_axi_bresp,
-		output wire  s00_axi_bvalid,
-		input wire  s00_axi_bready,
-		input wire [C_S00_AXI_ADDR_WIDTH-1 : 0] s00_axi_araddr,
-		input wire [2 : 0] s00_axi_arprot,
-		input wire  s00_axi_arvalid,
-		output wire  s00_axi_arready,
-		output wire [C_S00_AXI_DATA_WIDTH-1 : 0] s00_axi_rdata,
-		output wire [1 : 0] s00_axi_rresp,
-		output wire  s00_axi_rvalid,
-		input wire  s00_axi_rready,
-		
-	// Ports of Axi Master Bus Interface M_AXI
-		input wire  m_axi_init_axi_txn,
-		output wire  m_axi_error,
-		output wire  m_axi_txn_done,
-		input wire  m_axi_aclk,
-		input wire  m_axi_aresetn,
-		output wire [C_M_AXI_ADDR_WIDTH-1 : 0] m_axi_awaddr,
-		output wire [2 : 0] m_axi_awprot,
-		output wire  m_axi_awvalid,
-		input wire  m_axi_awready,
-		output wire [C_M_AXI_DATA_WIDTH-1 : 0] m_axi_wdata,
-		output wire [C_M_AXI_DATA_WIDTH/8-1 : 0] m_axi_wstrb,
-		output wire  m_axi_wvalid,
-		input wire  m_axi_wready,
-		input wire [1 : 0] m_axi_bresp,
-		input wire  m_axi_bvalid,
-		output wire  m_axi_bready,
-		output wire [C_M_AXI_ADDR_WIDTH-1 : 0] m_axi_araddr,
-		output wire [2 : 0] m_axi_arprot,
-		output wire  m_axi_arvalid,
-		input wire  m_axi_arready,
-		input wire [C_M_AXI_DATA_WIDTH-1 : 0] m_axi_rdata,
-		input wire [1 : 0] m_axi_rresp,
-		input wire  m_axi_rvalid,
-		output wire  m_axi_rready
-
-	);
+    // AXI Master Bus Interface
+    input wire m_axi_init_axi_txn,
+    output wire m_axi_error,
+    output wire m_axi_txn_done,
+    input wire m_axi_aclk,
+    input wire m_axi_aresetn,
+    output wire [C_M_AXI_ADDR_WIDTH-1 : 0] m_axi_awaddr,
+    output wire [2 : 0] m_axi_awprot,
+    output wire m_axi_awvalid,
+    input wire m_axi_awready,
+    output wire [C_M_AXI_DATA_WIDTH-1 : 0] m_axi_wdata,
+    output wire [C_M_AXI_DATA_WIDTH/8-1 : 0] m_axi_wstrb,
+    output wire m_axi_wvalid,
+    input wire m_axi_wready,
+    input wire [1 : 0] m_axi_bresp,
+    input wire m_axi_bvalid,
+    output wire m_axi_bready,
+    output wire [C_M_AXI_ADDR_WIDTH-1 : 0] m_axi_araddr,
+    output wire [2 : 0] m_axi_arprot,
+    output wire m_axi_arvalid,
+    input wire m_axi_arready,
+    input wire [C_M_AXI_DATA_WIDTH-1 : 0] m_axi_rdata,
+    input wire [1 : 0] m_axi_rresp,
+    input wire m_axi_rvalid,
+    output wire m_axi_rready
+);
 	
 	// DMA controller 
 	wire [11:0] sample_data;
@@ -155,6 +145,44 @@
 		.S_AXI_RVALID(s00_axi_rvalid),
 		.S_AXI_RREADY(s00_axi_rready)
 	);
+	
+	    // Pack the 12-bit sample data into 32-bit format for AXI Master interface
+    assign packed_data = {sample_data, sample_data};
+    
+  // Instantiation of Axi Bus Interface M_AXI
+	ad1_dma_master_lite_v1_0_M_AXI # ( 
+		.C_M_START_DATA_VALUE(C_M_AXI_START_DATA_VALUE),
+		.C_M_TARGET_SLAVE_BASE_ADDR(C_M_AXI_TARGET_SLAVE_BASE_ADDR),
+		.C_M_AXI_ADDR_WIDTH(C_M_AXI_ADDR_WIDTH),
+		.C_M_AXI_DATA_WIDTH(C_M_AXI_DATA_WIDTH),
+		.C_M_TRANSACTIONS_NUM(C_M_AXI_TRANSACTIONS_NUM)
+	) ad1_dma_master_lite_v1_0_M_AXI_inst (
+		.INIT_AXI_TXN(m_axi_init_axi_txn),
+		.ERROR(m_axi_error),
+		.TXN_DONE(m_axi_txn_done),
+		.M_AXI_ACLK(m_axi_aclk),
+		.M_AXI_ARESETN(m_axi_aresetn),
+		.M_AXI_AWADDR(m_axi_awaddr),
+		.M_AXI_AWPROT(m_axi_awprot),
+		.M_AXI_AWVALID(m_axi_awvalid),
+		.M_AXI_AWREADY(m_axi_awready),
+		.M_AXI_WDATA(m_axi_wdata),
+		.M_AXI_WSTRB(m_axi_wstrb),
+		.M_AXI_WVALID(m_axi_wvalid),
+		.M_AXI_WREADY(m_axi_wready),
+		.M_AXI_BRESP(m_axi_bresp),
+		.M_AXI_BVALID(m_axi_bvalid),
+		.M_AXI_BREADY(m_axi_bready),
+		.M_AXI_ARADDR(m_axi_araddr),
+		.M_AXI_ARPROT(m_axi_arprot),
+		.M_AXI_ARVALID(m_axi_arvalid),
+		.M_AXI_ARREADY(m_axi_arready),
+		.M_AXI_RDATA(m_axi_rdata),
+		.M_AXI_RRESP(m_axi_rresp),
+		.M_AXI_RVALID(m_axi_rvalid),
+		.M_AXI_RREADY(m_axi_rready)
+	);
+
 	
  
     pmod_bridge_0 PmodAD1_pmod_bridge_0_0
